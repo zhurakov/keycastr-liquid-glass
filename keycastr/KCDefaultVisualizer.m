@@ -41,6 +41,30 @@
 static const CGFloat kKCDefaultBezelHeight = 32.0;
 static const CGFloat kKCDefaultBezelPadding = 10.0;
 
+@interface KCDefaultVisualizerBezelView (GlassContent)
+- (void)drawTextInRect:(NSRect)rect;
+@end
+
+@interface KCDefaultVisualizerWindow (GlassContent)
+- (NSView *)bezelContentView;
+@end
+
+/// NSGlassEffectView owns the visual treatment. Keeping custom text drawing in
+/// its content view preserves the visualizer's existing text layout while
+/// allowing the system to place that text correctly inside the glass.
+@interface KCDefaultVisualizerBezelContentView : NSView
+@property (nonatomic, weak) KCDefaultVisualizerBezelView *bezelView;
+@end
+
+@implementation KCDefaultVisualizerBezelContentView
+
+- (void)drawRect:(NSRect)rect
+{
+    [self.bezelView drawTextInRect:self.bounds];
+}
+
+@end
+
 
 @implementation KCDefaultVisualizerFactory
 
@@ -206,6 +230,7 @@ static NSRect KC_defaultFrame(void) {
 @implementation KCDefaultVisualizerWindow {
 	BOOL _shouldResize;
 	BOOL _dragging;
+	NSView *_bezelContentView;
 }
 
 - (instancetype)init
@@ -222,6 +247,20 @@ static NSRect KC_defaultFrame(void) {
         return nil;
     
     _runningAnimations = [[NSMutableArray alloc] init];
+
+    // The container lets multiple fading keystroke cards blend as one system
+    // glass group rather than as independent, competing effects.
+    if (@available(macOS 26.0, *)) {
+        NSGlassEffectContainerView *glassContainer = [[NSGlassEffectContainerView alloc] initWithFrame:self.contentView.bounds];
+        glassContainer.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+
+        _bezelContentView = [[NSView alloc] initWithFrame:glassContainer.bounds];
+        _bezelContentView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+        glassContainer.contentView = _bezelContentView;
+        self.contentView = glassContainer;
+    } else {
+        _bezelContentView = self.contentView;
+    }
 
     [self setFrameUsingName:@"KCBezelWindow default.bezelWindow" force:YES];
     [self setFrameAutosaveName:@"KCBezelWindow default.bezelWindow"];
@@ -249,6 +288,11 @@ static NSRect KC_defaultFrame(void) {
                                                  name:NSApplicationWillTerminateNotification
                                                object:nil];
     return self;
+}
+
+- (NSView *)bezelContentView
+{
+    return _bezelContentView;
 }
 
 - (void)applicationWillTerminate:(NSNotification *)notification {
@@ -338,7 +382,7 @@ static NSRect KC_defaultFrame(void) {
         frame.size.height += 10 + _currentBezelView.frame.size.height;
 		[self setFrame:frame display:YES animate:NO];
 
-		[[self contentView] addSubview:_currentBezelView];
+		[[self bezelContentView] addSubview:_currentBezelView];
 	}
 	else
 	{
@@ -458,7 +502,7 @@ static NSRect KC_defaultFrame(void) {
 	[w removeRunningAnimation:self];
 	[_bezelView removeFromSuperview];
 
-	NSArray* a = [[w contentView] subviews];
+	NSArray* a = [[w bezelContentView] subviews];
 	NSUInteger vc = [a count];
 	int i;
 	for (i = 0; i < vc; ++i)
@@ -492,6 +536,25 @@ static const int kKCBezelBorder = 6;
 
 	_maxWidth = maxWidth;
 	_backgroundColor = color;
+
+    // macOS 26 supplies the real Liquid Glass material. The old custom bezel
+    // remains as a fallback for installations running an earlier macOS.
+    if (@available(macOS 26.0, *)) {
+        NSGlassEffectView *glassView = [[NSGlassEffectView alloc] initWithFrame:self.bounds];
+        glassView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+        glassView.cornerRadius = 16.0;
+        glassView.style = NSGlassEffectViewStyleRegular;
+
+        KCDefaultVisualizerBezelContentView *contentView = [[KCDefaultVisualizerBezelContentView alloc] initWithFrame:glassView.bounds];
+        contentView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+        contentView.bezelView = self;
+        glassView.contentView = contentView;
+
+        _usesGlass = YES;
+        _glassView = glassView;
+        _glassContentView = contentView;
+        [self addSubview:glassView];
+    }
 
 	_textStorage = [[NSTextStorage alloc] initWithString:string];
 	_textContainer = [[NSTextContainer alloc] initWithContainerSize:NSMakeSize(_maxWidth-kKCBezelBorder*2, FLT_MAX)];
@@ -529,10 +592,10 @@ static const int kKCBezelBorder = 6;
 -(NSDictionary*) attributes
 {
 	NSUserDefaults *ud = [NSUserDefaults standardUserDefaults];
-	NSColor* c = [ud colorForKey:@"default.textColor"];
+	NSColor* c = _usesGlass ? NSColor.labelColor : [ud colorForKey:@"default.textColor"];
 	return [NSDictionary dictionaryWithObjectsAndKeys:
 		[NSFont systemFontOfSize:[ud floatForKey:@"default.fontSize"]], NSFontAttributeName,
-		[c colorWithAlphaComponent:_opacity * [c alphaComponent]], NSForegroundColorAttributeName,
+		[c colorWithAlphaComponent:(_usesGlass ? [c alphaComponent] : _opacity * [c alphaComponent])], NSForegroundColorAttributeName,
 		nil];
 }
 
@@ -540,18 +603,30 @@ static const int kKCBezelBorder = 6;
 {
 	_opacity = opacity;
 	[_textStorage setAttributes:[self attributes] range:NSMakeRange(0, [_textStorage length])];
+	if (_usesGlass) {
+		_glassView.alphaValue = opacity;
+		[_glassContentView setNeedsDisplay:YES];
+	}
 }
 
 -(void) drawRect:(NSRect)r
 {
 	NSRect frame = [self bounds];
 
-	NSBezierPath *bgPath = [NSBezierPath bezierPath];
-	[bgPath appendRoundedRect:frame radius:16];
+	if (!_usesGlass) {
+		NSBezierPath *bgPath = [NSBezierPath bezierPath];
+		[bgPath appendRoundedRect:frame radius:16];
 
-	[[_backgroundColor colorWithAlphaComponent:_opacity * [_backgroundColor alphaComponent]] setFill];
-	[bgPath fill];
+		[[_backgroundColor colorWithAlphaComponent:_opacity * [_backgroundColor alphaComponent]] setFill];
+		[bgPath fill];
+		[self drawTextInRect:frame];
+	}
 
+}
+
+
+- (void)drawTextInRect:(NSRect)frame
+{
 	[_layoutManager drawGlyphsForGlyphRange:NSMakeRange(0,[_textStorage length]) atPoint:NSMakePoint(kKCBezelBorder, kKCBezelBorder)];
 }
 
@@ -568,8 +643,8 @@ static const int kKCBezelBorder = 6;
 		if (size.height != frame.size.height)
 		{
 			float deltaY = size.height - frame.size.height;
-			NSWindow* w = [self window];
-			NSArray* a = [[w contentView] subviews];
+			KCDefaultVisualizerWindow* w = (KCDefaultVisualizerWindow *)self.window;
+			NSArray* a = [[w bezelContentView] subviews];
 			NSUInteger vc = [a count];
 			int i;
 			for (i = 0; i < vc; ++i)
@@ -595,6 +670,7 @@ static const int kKCBezelBorder = 6;
 	[_textStorage appendAttributedString:[[NSAttributedString alloc] initWithString:t]];
 	[_textStorage setAttributes:[self attributes] range:NSMakeRange(0, [_textStorage length])];
 	[self maybeResize];
+	[_glassContentView setNeedsDisplay:YES];
 	[self setNeedsDisplay:YES];
 }
 

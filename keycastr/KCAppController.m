@@ -107,6 +107,10 @@ static NSInteger kKCPrefDisplayIconInDock = 0x02;
     return self;
 }
 
+- (IBAction)checkForUpdates:(id)sender {
+    [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@"https://github.com/zhurakov/keycastr-liquid-glass/releases"]];
+}
+
 - (void)awakeFromNib {
     [self setIsCapturing:NO];
     
@@ -234,7 +238,7 @@ static NSInteger kKCPrefDisplayIconInDock = 0x02;
     keyCombo.flags = NSEventModifierFlagControl | NSEventModifierFlagOption | NSEventModifierFlagCommand;
 
     NSDictionary *appDefaults = @{ kKCPrefDisplayIcon: @3,
-                                   kKCPrefSelectedVisualizer: @"Default",
+							   kKCPrefSelectedVisualizer: @"Svelte",
                                    kKCPrefVisibleAtLaunch: @YES,
                                    kKCPrefCapturingHotKey: [NSData dataWithBytes:&keyCombo length:sizeof(keyCombo)] };
     

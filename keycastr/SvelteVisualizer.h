@@ -34,6 +34,8 @@
 
 @interface SvelteVisualizerView : NSView
 
+@property (nonatomic, assign) BOOL usesGlass;
+
 @end
 
 @interface SvelteVisualizer : KCVisualizer <KCVisualizer>

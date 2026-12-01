@@ -127,6 +127,15 @@ CGEventRef mouseAndFlagsEventTapCallback(
     if (_tapInstalled) {
         return YES;
     }
+
+    // On current macOS releases, explicitly request Input Monitoring before
+    // creating the tap.  CGEventTapCreate otherwise fails silently enough that
+    // the visualizer can appear while never receiving a keystroke.
+    if (@available(macOS 10.15, *)) {
+        if (!CGPreflightListenEventAccess()) {
+            CGRequestListenEventAccess();
+        }
+    }
     
     // We have to try to tap the keydown event independently because CGEventTapCreate will succeed if it can
     // install the event tap for the flags changed event, which apparently doesn't require universal access
@@ -141,6 +150,7 @@ CGEventRef mouseAndFlagsEventTapCallback(
                                    );
 
     if (keyEventTap == NULL) {
+		NSLog(@"KeyCastr could not create the key event tap. Input Monitoring permission is required.");
         if (error != NULL) {
             *error = [self constructErrorWithDescription:@"Could not create key event tap! Permissions needed..."];
         }

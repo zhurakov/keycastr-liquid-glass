@@ -55,24 +55,38 @@
 @implementation SvelteVisualizerView {
     NSEventModifierFlags _flags;
 	NSString *_displayedString;
+	BOOL _usesGlass;
 }
+
+@synthesize usesGlass = _usesGlass;
 
 -(void) drawRect:(NSRect)rect
 {
-	NSRect frame = [self frame];
+	NSRect frame = self.bounds;
 	[[NSColor clearColor] setFill];
 	NSRectFill(frame);
 
 	float oneQuarter = floorf(frame.size.width / 4);
 
-	[[NSColor colorWithCalibratedWhite:0 alpha:0.85] setFill];
-	NSBezierPath* bp = [NSBezierPath bezierPath];
-	[bp appendRoundedRect:frame radius:16];
-	[bp appendBezierPathWithRect:NSMakeRect(0,30,frame.size.width,1)];
-	[bp appendBezierPathWithRect:NSMakeRect(oneQuarter*1,0,1,30)];
-	[bp appendBezierPathWithRect:NSMakeRect(oneQuarter*2,0,1,30)];
-	[bp appendBezierPathWithRect:NSMakeRect(oneQuarter*3,0,1,30)];
-	[bp fill];
+	if (_usesGlass) {
+		// The system glass provides the surface; retain only subtle semantic
+		// separators so modifier states remain easy to scan.
+		[[[NSColor separatorColor] colorWithAlphaComponent:0.55] setStroke];
+		NSBezierPath* separators = [NSBezierPath bezierPath];
+		[separators moveToPoint:NSMakePoint(0, 30)];
+		[separators lineToPoint:NSMakePoint(frame.size.width, 30)];
+		for (NSInteger column = 1; column < 4; column++) {
+			[separators moveToPoint:NSMakePoint(oneQuarter * column, 0)];
+			[separators lineToPoint:NSMakePoint(oneQuarter * column, 30)];
+		}
+		separators.lineWidth = 0.5;
+		[separators stroke];
+	} else {
+		[[NSColor colorWithCalibratedWhite:0 alpha:0.85] setFill];
+		NSBezierPath* bp = [NSBezierPath bezierPath];
+		[bp appendRoundedRect:frame radius:16];
+		[bp fill];
+	}
 	
 	NSMutableParagraphStyle* ps = [[NSMutableParagraphStyle alloc] init];
     [ps setAlignment:NSTextAlignmentCenter];
@@ -81,58 +95,67 @@
 	NSString* controlKeyString = [NSString stringWithUTF8String:"\xe2\x8c\x83\x01"];
 	NSString* altKeyString = [NSString stringWithUTF8String:"\xe2\x8c\xa5\x01"];
 	NSString* commandKeyString = [NSString stringWithUTF8String:"\xe2\x8c\x98\x01"];
-	NSShadow* shadow = [[[NSShadow alloc] init] autorelease];
-	[shadow setShadowColor:[NSColor blackColor]];
-	[shadow setShadowBlurRadius:2];
-	[shadow setShadowOffset:NSMakeSize(2,-2)];
+	NSColor *activeColor = _usesGlass ? NSColor.labelColor : NSColor.whiteColor;
+	NSColor *inactiveColor = _usesGlass
+		? [NSColor.secondaryLabelColor colorWithAlphaComponent:0.75]
+		: [NSColor colorWithCalibratedWhite:1 alpha:0.5];
 
 	NSSize size;
 	NSMutableDictionary* attr = [NSMutableDictionary dictionaryWithObjectsAndKeys:
-		[NSFont boldSystemFontOfSize:16], NSFontAttributeName,
-		[NSColor whiteColor], NSForegroundColorAttributeName,
-		shadow, NSShadowAttributeName,
+		(_usesGlass ? [NSFont systemFontOfSize:16 weight:NSFontWeightSemibold] : [NSFont boldSystemFontOfSize:16]), NSFontAttributeName,
+		activeColor, NSForegroundColorAttributeName,
 		[ps autorelease], NSParagraphStyleAttributeName,
         nil];
+	// Give both the modifier row and typed characters a small amount of lift.
+	// `shadowColor` adapts to the current appearance, keeping the text legible
+	// over either light or dark system glass.
+	NSShadow* shadow = [[[NSShadow alloc] init] autorelease];
+	[shadow setShadowColor:(_usesGlass
+		? [NSColor.shadowColor colorWithAlphaComponent:0.42]
+		: NSColor.blackColor)];
+	[shadow setShadowBlurRadius:(_usesGlass ? 2.5 : 2.0)];
+	[shadow setShadowOffset:(_usesGlass ? NSMakeSize(0, -1) : NSMakeSize(2, -2))];
+	[attr setObject:shadow forKey:NSShadowAttributeName];
 
     if (_flags & NSEventModifierFlagShift)
-		[attr setObject:[NSColor whiteColor] forKey:NSForegroundColorAttributeName];
+		[attr setObject:activeColor forKey:NSForegroundColorAttributeName];
 	else
-		[attr setObject:[NSColor colorWithCalibratedWhite:1 alpha:0.5] forKey:NSForegroundColorAttributeName];
+		[attr setObject:inactiveColor forKey:NSForegroundColorAttributeName];
 	size = [shiftKeyString sizeWithAttributes:attr];
 	[shiftKeyString drawInRect:NSMakeRect(0,(30 - size.height) / 2.0,oneQuarter,size.height) withAttributes:attr];
 
     if (_flags & NSEventModifierFlagControl)
-		[attr setObject:[NSColor whiteColor] forKey:NSForegroundColorAttributeName];
+		[attr setObject:activeColor forKey:NSForegroundColorAttributeName];
 	else
-		[attr setObject:[NSColor colorWithCalibratedWhite:1 alpha:0.5] forKey:NSForegroundColorAttributeName];
+		[attr setObject:inactiveColor forKey:NSForegroundColorAttributeName];
 	size = [controlKeyString sizeWithAttributes:attr];
 	[controlKeyString drawInRect:NSMakeRect(oneQuarter,(30 - size.height) / 2.0,oneQuarter,size.height) withAttributes:attr];
 
     if (_flags & NSEventModifierFlagOption)
-		[attr setObject:[NSColor whiteColor] forKey:NSForegroundColorAttributeName];
+		[attr setObject:activeColor forKey:NSForegroundColorAttributeName];
 	else
-		[attr setObject:[NSColor colorWithCalibratedWhite:1 alpha:0.5] forKey:NSForegroundColorAttributeName];
+		[attr setObject:inactiveColor forKey:NSForegroundColorAttributeName];
 	size = [altKeyString sizeWithAttributes:attr];
 	[altKeyString drawInRect:NSMakeRect(oneQuarter*2,(30 - size.height) / 2.0,oneQuarter,size.height) withAttributes:attr];
 
     if (_flags & NSEventModifierFlagCommand)
-		[attr setObject:[NSColor whiteColor] forKey:NSForegroundColorAttributeName];
+		[attr setObject:activeColor forKey:NSForegroundColorAttributeName];
 	else
-		[attr setObject:[NSColor colorWithCalibratedWhite:1 alpha:0.5] forKey:NSForegroundColorAttributeName];
+		[attr setObject:inactiveColor forKey:NSForegroundColorAttributeName];
 	size = [commandKeyString sizeWithAttributes:attr];
 	[commandKeyString drawInRect:NSMakeRect(oneQuarter*3,(30 - size.height) / 2.0,oneQuarter,size.height) withAttributes:attr];
 	
 	if (_displayedString != nil)
 	{
-		[attr setObject:[NSColor whiteColor] forKey:NSForegroundColorAttributeName];
+		[attr setObject:activeColor forKey:NSForegroundColorAttributeName];
 		float fontSize = 48;
-		[attr setObject:[NSFont systemFontOfSize:fontSize] forKey:NSFontAttributeName];
+		[attr setObject:(_usesGlass ? [NSFont systemFontOfSize:fontSize weight:NSFontWeightMedium] : [NSFont systemFontOfSize:fontSize]) forKey:NSFontAttributeName];
 		
 		size = [_displayedString sizeWithAttributes:attr];
 		while (size.width > frame.size.width - 10)
 		{
 			fontSize -= 1.0;
-			[attr setObject:[NSFont systemFontOfSize:fontSize] forKey:NSFontAttributeName];
+			[attr setObject:(_usesGlass ? [NSFont systemFontOfSize:fontSize weight:NSFontWeightMedium] : [NSFont systemFontOfSize:fontSize]) forKey:NSFontAttributeName];
 			size = [_displayedString sizeWithAttributes:attr];
 		}
 		[_displayedString drawInRect:NSMakeRect(0,30+(frame.size.height-30 - size.height)/2.0,frame.size.width,size.height) withAttributes:attr];
@@ -205,7 +228,17 @@
     [_visualizerWindow setCollectionBehavior:NSWindowCollectionBehaviorCanJoinAllSpaces];
     
     _visualizerView = [[SvelteVisualizerView alloc] initWithFrame:r];
-    [_visualizerWindow setContentView:_visualizerView];
+    if (@available(macOS 26.0, *)) {
+        NSGlassEffectView *glassView = [[NSGlassEffectView alloc] initWithFrame:r];
+        glassView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+        glassView.cornerRadius = 22.0;
+        glassView.style = NSGlassEffectViewStyleRegular;
+        _visualizerView.usesGlass = YES;
+        glassView.contentView = _visualizerView;
+        [_visualizerWindow setContentView:glassView];
+    } else {
+        [_visualizerWindow setContentView:_visualizerView];
+    }
     
     _displayAll = [[[NSUserDefaults standardUserDefaults] valueForKey:@"svelte.displayAll"] boolValue];
     

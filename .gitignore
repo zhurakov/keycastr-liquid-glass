@@ -3,3 +3,16 @@ build
 xcuserdata
 xcshareddata
 .idea
+
+# Local agent configuration and release output
+.codex/
+.agents/
+dist/
+.env
+.env.*
+*.p12
+*.p8
+*.cer
+
+# Share the reproducible test scheme.
+!keycastr/KeyCastr.xcodeproj/xcshareddata/

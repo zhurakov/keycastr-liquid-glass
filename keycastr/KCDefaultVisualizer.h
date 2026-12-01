@@ -43,6 +43,9 @@
 	CGFloat _maxWidth;
     NSColor* _backgroundColor;
     float _opacity;
+	BOOL _usesGlass;
+	NSView* _glassView;
+	NSView* _glassContentView;
 
 	NSTextStorage* _textStorage;
 	NSLayoutManager* _layoutManager;

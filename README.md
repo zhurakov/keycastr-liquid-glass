@@ -1,87 +1,80 @@
-# KeyCastr
+# KeyCastr Liquid Glass
 
-KeyCastr, an open source keystroke visualizer.
+A fork of [KeyCastr](https://github.com/keycastr/keycastr) that brings native macOS Liquid Glass to your keystroke overlay. Useful for screencasts, live demos, tutorials, and presentations.
 
-![header image](assets/KeyCastr_header.png)
+## What's different
 
-KeyCastr enables you to share your keystrokes when creating screencasts, presenting, or collaborating with others. You can choose to display command keys, all modified keys, or all keystrokes, and there is also an option to include mouse clicks.
+- **Native Liquid Glass on macOS 26 and later** in the Default and Svelte visualizers, using AppKit's `NSGlassEffectView`.
+- Adaptive text colors, refined typography, and subtle modifier separators in Svelte.
+- Svelte selected by default for new installations.
+- The classic visual treatment remains available automatically on macOS 12–15. The Minimal visualizer retains its original appearance.
+- Separate app name and bundle identifier, so the fork has its own preferences and permissions.
+- Explicit Input Monitoring permission request on startup. Updates are downloaded manually from this fork's Releases page.
 
-It is also possible to develop your own visualizer on top of KeyCastr -- pull requests are welcome!
+This is an independent community fork, based on KeyCastr 0.11.1. It is not an official KeyCastr release.
 
-![display preferences](assets/mouse-click-visualizer.gif)
+## Download and install
 
-## Installation
+Download the ZIP from [Releases](https://github.com/zhurakov/keycastr-liquid-glass/releases), extract it, and drag **KeyCastr Liquid Glass.app** into Applications.
 
-Download the latest release from [GitHub](https://github.com/keycastr/keycastr/releases)
+**Requirements:** macOS 12 or later; Apple silicon or Intel. Liquid Glass requires macOS 26 or later. Earlier systems use the classic appearance; that fallback has not yet been tested on an older Mac.
 
-Or, install using [homebrew](http://brew.sh/)
+Preview builds are ad hoc signed and **not notarized by Apple**. macOS may block the downloaded app. If you trust the download, open it once, then use **System Settings → Privacy & Security → Open Anyway** if offered. You can also build from source below. Do not disable Gatekeeper globally.
 
-```console
-brew install --cask keycastr
+The upstream Homebrew cask installs the original KeyCastr; use this fork's Releases page for the Liquid Glass build.
+
+## First launch
+
+1. Open KeyCastr Liquid Glass.
+2. Allow **KeyCastr Liquid Glass** under **System Settings → Privacy & Security → Input Monitoring**, then quit and reopen the app if prompted. On macOS 12, this is under System Preferences → Security & Privacy → Privacy.
+3. Select **Svelte** or **Default** in the app's preferences. Svelte shows modifier states and a compact keystroke panel; Default shows fading keystroke cards.
+4. Drag the overlay to place it on screen. Toggle capturing with **Control + Option + Command + K**, or change the shortcut in preferences.
+
+If input does not appear, confirm that permission belongs to this copy of the app. If necessary, remove its permission entry, add it again, and relaunch. Accessibility permission can also be used where required by macOS.
+
+## Build from source
+
+Requires **Xcode 26 or later**, including the macOS 26 SDK, and Xcode command line tools. The minimum deployment target is macOS 12.
+
+```sh
+git clone --recurse-submodules https://github.com/zhurakov/keycastr-liquid-glass.git
+cd keycastr-liquid-glass
+./script/build_and_run.sh
 ```
 
-## Granting Permissions
+The script builds a Debug app, signs it locally, and launches it. No paid Apple Developer membership is required for this local build. Input Monitoring permission is still needed.
 
-KeyCastr requires your permission to receive events from macOS in order to broadcast your keystrokes and mouse clicks.
+To build a universal Release ZIP without launching the app:
 
-On newer versions of macOS (10.15+) there is an Input Monitoring menu under Security & Privacy within the System Preferences app, and KeyCastr will appear there automatically the first time you run it. Simply unlock this menu and check the box next to KeyCastr to enable it.
+```sh
+./script/package_release.sh
+```
 
-![input_monitoring](assets/input_monitoring.png)
+The archive and SHA-256 checksum are written to `dist/`. See [DEVELOPING.md](DEVELOPING.md) for debugging, testing, and release details.
 
-On older versions of macOS, or if for some reason the app doesn't appear under the Input Monitoring menu (or if you want to pre-enable it) then you may manually add it to the list of apps in the Accessibility menu.
+## Preview status
 
-![accessibility](assets/accessibility.png)
+The first preview was built and launched on macOS 27.3. The universal binary and
+ad hoc signature were verified. Older macOS versions and Intel hardware have not
+been tested at runtime. The inherited keystroke tests assume a US-English layout;
+the full suite reports assertion failures with an active Russian layout. See
+[DEVELOPING.md](DEVELOPING.md) for details.
 
-To add KeyCastr to the list click the <kbd>&plus;</kbd> button and select KeyCastr from the file system, or drag it in using Finder.
+## Privacy
 
-If KeyCastr is already in the list you can remove it with the <kbd>&minus;</kbd> button and add it again in order to be certain that the right copy of the application is specified.
+The app needs access to input events to display keystrokes. Treat everything shown in the overlay as visible to your audience. Secure password fields are normally excluded by macOS Secure Event Input; text entered into ordinary fields can be shown. Pause capturing before entering sensitive information.
 
-### Troubleshooting permissions
+This fork does not use the upstream automatic update feed. **Check For Updates** opens this repository's Releases page in your browser.
 
-There are two likely causes for the app seeming not to work:
+## Credits and license
 
-1. Not receiving keystroke events from macOS due to security settings
-1. The window being offscreen.
+All original credits and copyright notices are retained. KeyCastr has been freely available for the Mac since 2009.
 
-Sometimes switching from the Default to the Svelte visualizer can help you
-figure out which problem it is.
+- [sdeken](https://github.com/sdeken) wrote the original version.
+- [akitchen](https://github.com/akitchen) provided ongoing development and maintenance.
+- [elia](https://github.com/elia) created the `keycastr` organization and forked into it.
+- [lqez](https://github.com/lqez) added a menu bar icon.
+- [QuintB](https://github.com/QuintB) designed the updated application icon.
+- Liquid Glass changes are maintained in [zhurakov/keycastr-liquid-glass](https://github.com/zhurakov/keycastr-liquid-glass).
 
-To troubleshoot, We recommend that you:
-
-- Quit the KeyCastr app
-- Remove KeyCastr from any of the Privacy areas in the Security & Privacy
-  preferences panel (typically the Accessibility or Input Monitoring areas)
-- Start the KeyCastr app
-- When you see the "Keystroke Receiving" dialog from macOS, click "Open System
-  Preferences" or open the Preferences app yourself
-- Under Input Monitoring, enable KeyCastr by unlocking your preferences and
-  clicking the box next to KeyCastr which should have been automatically added
-  to the list
-- When macOS prompts you, restart KeyCastr. Or you can do it manually.
-
-## Position on Screen
-
-The default position is on the bottom left of your display. To modify the position of displayed keystrokes, click and drag the text like so:
-
-![reposition](assets/reposition.gif)
-
-## Security Concerns
-
-Any application in the Accessibility or Input Monitoring sections of the Security & Privacy pane in macOS's Preferences.app is capable of receiving all your input events. We encourage you to inspect these lists carefully, remove applications which you don't believe need to monitor your input, and ask tough questions of the companies which produce the software you use.
-
-KeyCastr is completely free and open source, and does not employ any networking mechanisms other than that included with the ubiquitous [Sparkle framework](https://sparkle-project.org/) for managing application updates. KeyCastr will never receive or display your passwords, so long as the website or application you are using treats password entry as secure, e.g. `<input type="password">` or equivalent.
-
-
-## History and Credits
-
- - [sdeken](https://github.com/sdeken) wrote the original version.
- - [akitchen](https://github.com/akitchen) occasional development and maintenance.
- - [elia](https://github.com/elia) created `keycastr` organization and forked into it.
- - [lqez](https://github.com/lqez) added a new menu bar icon.
- - [QuintB](https://github.com/QuintB) designed an updated application icon to match the icon style in modern versions of macOS.
-
-## License
-
-[BSD 3-Clause](https://opensource.org/licenses/BSD-3-Clause)
-
-KeyCastr has been freely available for the Mac since 2009.
+Licensed under [BSD 3-Clause](LICENSE.md). Bundled dependencies retain their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

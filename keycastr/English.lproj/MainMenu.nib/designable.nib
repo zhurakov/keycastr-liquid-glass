@@ -34,7 +34,7 @@
                 <outlet property="tabView" destination="402" id="407"/>
             </connections>
         </customObject>
-        <customObject id="496" userLabel="Sparkle" customClass="SUUpdater"/>
+
         <menu title="AMainMenu" systemMenu="main" id="29" userLabel="Main Menu">
             <items>
                 <menuItem title="KeyCastr" id="56">
@@ -51,7 +51,7 @@
                             </menuItem>
                             <menuItem title="Check For Updates" id="512">
                                 <connections>
-                                    <action selector="checkForUpdates:" target="496" id="513"/>
+                                    <action selector="checkForUpdates:" target="375" id="513"/>
                                 </connections>
                             </menuItem>
                             <menuItem title="Preferences…" keyEquivalent="," id="129" userLabel="121">
@@ -302,86 +302,28 @@
                             </tabViewItem>
                             <tabViewItem label="Update" identifier="Item 2" id="408">
                                 <view key="view" id="409">
-                                    <rect key="frame" x="10" y="33" width="434" height="298"/>
+                                    <rect key="frame" x="10" y="33" width="422" height="412"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
-                                        <customView fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="412">
-                                            <rect key="frame" x="17" y="178" width="331" height="117"/>
+                                        <textField fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="lg-update-label">
+                                            <rect key="frame" x="20" y="290" width="382" height="60"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                            <subviews>
-                                                <button fixedFrame="YES" imageHugsTitle="YES" translatesAutoresizingMaskIntoConstraints="NO" id="459">
-                                                    <rect key="frame" x="18" y="18" width="269" height="18"/>
-                                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                    <buttonCell key="cell" type="check" title="Include anonymous system profile" bezelStyle="regularSquare" imagePosition="leading" alignment="left" enabled="NO" inset="2" id="460">
-                                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                                        <font key="font" metaFont="system"/>
-                                                    </buttonCell>
-                                                    <connections>
-                                                        <binding destination="496" name="enabled" keyPath="automaticallyChecksForUpdates" id="511"/>
-                                                        <binding destination="496" name="value" keyPath="sendsSystemProfile" id="499"/>
-                                                    </connections>
-                                                </button>
-                                                <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="457">
-                                                    <rect key="frame" x="221" y="59" width="90" height="14"/>
-                                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                    <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="left" title="Never" id="458">
-                                                        <dateFormatter key="formatter" formatterBehavior="custom10_4" dateStyle="short" id="509"/>
-                                                        <font key="font" metaFont="smallSystemBold"/>
-                                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
-                                                    </textFieldCell>
-                                                    <connections>
-                                                        <binding destination="496" name="value" keyPath="lastUpdateCheckDate" id="508">
-                                                            <dictionary key="options">
-                                                                <integer key="NSAllowsEditingMultipleValuesSelection" value="1"/>
-                                                                <integer key="NSAlwaysPresentsApplicationModalAlerts" value="0"/>
-                                                                <integer key="NSConditionallySetsEditable" value="0"/>
-                                                                <integer key="NSConditionallySetsEnabled" value="0"/>
-                                                                <integer key="NSConditionallySetsHidden" value="0"/>
-                                                                <integer key="NSContinuouslyUpdatesValue" value="0"/>
-                                                                <string key="NSMultipleValuesPlaceholder"></string>
-                                                                <string key="NSNoSelectionPlaceholder"></string>
-                                                                <string key="NSNotApplicablePlaceholder"></string>
-                                                                <string key="NSNullPlaceholder">Never</string>
-                                                                <integer key="NSRaisesForNotApplicableKeys" value="1"/>
-                                                                <integer key="NSValidatesImmediately" value="0"/>
-                                                            </dictionary>
-                                                        </binding>
-                                                    </connections>
-                                                </textField>
-                                                <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="455">
-                                                    <rect key="frame" x="136" y="59" width="83" height="14"/>
-                                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                    <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Last checked:" id="456">
-                                                        <font key="font" metaFont="smallSystem"/>
-                                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
-                                                    </textFieldCell>
-                                                </textField>
-                                                <button verticalHuggingPriority="750" fixedFrame="YES" imageHugsTitle="YES" translatesAutoresizingMaskIntoConstraints="NO" id="453">
-                                                    <rect key="frame" x="34" y="51" width="96" height="28"/>
-                                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                    <buttonCell key="cell" type="push" title="Check Now" bezelStyle="rounded" alignment="center" controlSize="small" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="454">
-                                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                                        <font key="font" metaFont="smallSystem"/>
-                                                    </buttonCell>
-                                                    <connections>
-                                                        <action selector="checkForUpdates:" target="496" id="497"/>
-                                                    </connections>
-                                                </button>
-                                                <button fixedFrame="YES" imageHugsTitle="YES" translatesAutoresizingMaskIntoConstraints="NO" id="451">
-                                                    <rect key="frame" x="18" y="81" width="269" height="18"/>
-                                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                                    <buttonCell key="cell" type="check" title="Check for updates at startup" bezelStyle="regularSquare" imagePosition="leading" alignment="left" state="on" inset="2" id="452">
-                                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                                        <font key="font" metaFont="system"/>
-                                                    </buttonCell>
-                                                    <connections>
-                                                        <binding destination="496" name="value" keyPath="automaticallyChecksForUpdates" id="501"/>
-                                                    </connections>
-                                                </button>
-                                            </subviews>
-                                        </customView>
+                                            <textFieldCell key="cell" title="Download updates from this fork’s GitHub Releases page. Automatic updates are unavailable in this preview." id="lg-update-label-cell">
+                                                <font key="font" metaFont="system"/>
+                                                <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                            </textFieldCell>
+                                        </textField>
+                                        <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="453">
+                                            <rect key="frame" x="20" y="240" width="180" height="32"/>
+                                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                            <buttonCell key="cell" type="push" title="Open GitHub Releases" bezelStyle="rounded" alignment="center" borderStyle="border" inset="2" id="454">
+                                                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                <font key="font" metaFont="system"/>
+                                            </buttonCell>
+                                            <connections>
+                                                <action selector="checkForUpdates:" target="375" id="497"/>
+                                            </connections>
+                                        </button>
                                     </subviews>
                                 </view>
                             </tabViewItem>
