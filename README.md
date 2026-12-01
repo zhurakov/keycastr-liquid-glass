@@ -2,6 +2,10 @@
 
 A fork of [KeyCastr](https://github.com/keycastr/keycastr) that brings native macOS Liquid Glass to your keystroke overlay. Useful for screencasts, live demos, tutorials, and presentations.
 
+![Svelte Liquid Glass visualizer refracting a colorful background and displaying typed text](assets/keycastr-liquid-glass.gif)
+
+*Svelte on macOS: dragging the overlay across a colorful background, then typing.*
+
 ## What's different
 
 - **Native Liquid Glass on macOS 26 and later** in the Default and Svelte visualizers, using AppKit's `NSGlassEffectView`.
