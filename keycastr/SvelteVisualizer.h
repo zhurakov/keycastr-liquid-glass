@@ -35,6 +35,9 @@
 @interface SvelteVisualizerView : NSView
 
 @property (nonatomic, assign) BOOL usesGlass;
+@property (nonatomic, assign) BOOL modifiersOnly;
+
+- (void)clearText;
 
 @end
 

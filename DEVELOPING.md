@@ -35,8 +35,10 @@ macOS to ask for permission again.
 
 ## Tests
 
-The existing `KCVisualizerTests` target covers keystroke conversion, preference
-migration, visualizer settings, and mouse visualization. Run the shared `KeyCastrTests` scheme through Xcode's Test action, or:
+The `KCVisualizerTests` target covers keystroke conversion, preference
+migration, visualizer settings, and mouse visualization. `SvelteVisualizerTests`
+also checks auto-hide timing, input during fading, held modifiers, compact layout,
+deactivation, and the preferences bindings. Run the shared `KeyCastrTests` scheme through Xcode's Test action, or:
 
 ```sh
 xcodebuild -project keycastr/KeyCastr.xcodeproj -scheme KeyCastrTests \

@@ -6,6 +6,8 @@
 
 The glass works in **Svelte** (shown above) and **Default**. Svelte is selected on first launch. On older macOS versions, both use their classic appearance.
 
+In **Display → Svelte**, enable **Modifiers only** for a compact strip, or **Hide after inactivity** to fade the panel out between inputs. The hide delay is adjustable from 0.5 to 10 seconds. Held modifiers keep the panel visible. Both options are off by default.
+
 Based on KeyCastr 0.11.1, with a separate app name, preferences, and bundle ID.
 
 ## Install
